@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🥋 Робот-сумо: 7 шагов от ринга до стратегии атаки</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            background: #eef2f7;
+            color: #1a2530;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+            line-height: 1.6;
+        }
+        h1 {
+            background: #263238;
+            color: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 8px 0 #0f161a;
+            font-weight: 600;
+            border-left: 12px solid #ef5350;
+            text-align: center;
+        }
+        h2 {
+            background: #37474f;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            margin-top: 45px;
+            font-weight: 500;
+            border-bottom: 4px solid #ef5350;
+            display: inline-block;
+        }
+        h3 {
+            color: #263238;
+            font-weight: 600;
+            border-left: 6px solid #ef5350;
+            padding-left: 18px;
+            margin: 30px 0 20px;
+        }
+        .exp {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+            border: 1px solid #cfd8dc;
+        }
+        .scheme-box {
+            background: #ffebee;
+            border: 2px solid #ef5350;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: #263238;
+            border-left: 8px solid #263238;
+        }
+        .code-block {
+            background: #1c262b;
+            color: #ffebee;
+            padding: 22px;
+            border-radius: 14px;
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-size: 15px;
+            line-height: 1.6;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            text-align: left;
+            margin: 25px 0;
+            border-left: 8px solid #ef5350;
+        }
+        .fact {
+            background: #ffebee;
+            border-left: 8px solid #263238;
+            border-radius: 12px;
+            padding: 18px 25px;
+            margin: 20px 0;
+            font-size: 1.05em;
+        }
+        .warning {
+            background: #fff3e0;
+            border-left: 8px solid #ef6c00;
+            border-radius: 12px;
+            padding: 18px 25px;
+            margin: 20px 0;
+        }
+        .pin-reference {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            background: #263238;
+            color: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin: 30px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+        }
+        td, th {
+            border: 1px solid #cfd8dc;
+            padding: 14px;
+            text-align: left;
+        }
+        th {
+            background: #37474f;
+            color: white;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-left: 6px solid #ef5350;
+            padding: 18px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+
+<h1>🥋 РОБОТ-СУМО · 7 ШАГОВ ОТ РИНГА ДО СТРАТЕГИИ АТАКИ</h1>
+
+<p style="font-size: 1.3em; background: white; padding: 20px; border-radius: 12px; border-left: 12px solid #ef5350;">
+    Сумо — это не просто «толкнуть соперника». Это стратегия: найти, атаковать, не вылететь самому. Робот-сумо учит работать с несколькими датчиками одновременно, принимать решения за миллисекунды и понимать, что победа — это не только сила, но и тактика. Здесь встречаются линия ринга, датчик соперника, стратегия «атака/защита» и настоящий спорт.
+</p>
+
+<!-- ============== ЧТО ПОНАДОБИТСЯ ============== -->
+<h2>🧰 Что понадобится</h2>
+<div class="exp">
+    <table>
+        <tr><th>Компонент</th><th>Зачем</th><th>Примечание</th></tr>
+        <tr><td>🤖 Шасси 2WD</td><td>Платформа с моторами</td><td>Компактное — для манёвров</td></tr>
+        <tr><td>⚙️ Драйвер L298N / TB6612</td><td>Управляет моторами</td><td>Из файла про LAFVIN</td></tr>
+        <tr><td>👁️ 2 датчика линии TCRT5000</td><td>Видят край ринга</td><td>Слева и справа, смотрят вниз</td></tr>
+        <tr><td>📏 1–2 HC-SR04</td><td>Ищут соперника</td><td>Смотрят вперёд</td></tr>
+        <tr><td>🧠 Arduino Uno / Nano</td><td>Мозг</td><td>Nano компактнее</td></tr>
+        <tr><td>🔋 Батарейки 4×AA или 2×18650</td><td>Питание моторов</td><td>Отдельно от Arduino!</td></tr>
+        <tr><td>⬜ Белый лист + чёрная изолента</td><td>Ринг</td><td>Круг диаметром 60–100 см</td></tr>
+        <tr><td>📦 Второй робот</td><td>Соперник</td><td>Или любая коробка на колёсах</td></tr>
+    </table>
+</div>
+
+<!-- ============== СХЕМА ПОДКЛЮЧЕНИЯ ============== -->
+<div class="pin-reference">
+    <div style="grid-column: 1/-1; margin-bottom: 15px; text-align: center;">
+        <span style="background: #ef5350; color: white; padding: 12px 30px; border-radius: 40px; font-weight: 700; font-size: 1.2em;">🔌 БАЗОВОЕ ПОДКЛЮЧЕНИЕ</span>
+    </div>
+    <div><span style="background: #d32f2f; color: white; padding: 5px 12px; border-radius: 20px;">L298N IN1–IN4</span> → D5, D6, D9, D10</div>
+    <div><span style="background: #1565c0; color: white; padding: 5px 12px; border-radius: 20px;">L298N ENA/ENB</span> → D3, D11 (PWM)</div>
+    <div><span style="background: #ffb300; color: black; padding: 5px 12px; border-radius: 20px;">Левый датчик края</span> → A0</div>
+    <div><span style="background: #ffb300; color: black; padding: 5px 12px; border-radius: 20px;">Правый датчик края</span> → A1</div>
+    <div><span style="background: #8e24aa; color: white; padding: 5px 12px; border-radius: 20px;">HC-SR04 (соперник)</span> → Trig D12, Echo D13</div>
+    <div style="grid-column: 1/-1; margin-top: 20px; background: #0f161a; padding: 20px; border-radius: 12px;">
+        <strong>⚠️ ВАЖНО:</strong> Датчики края смотрят <strong>вниз</strong>, на ринг. Они видят белое поле (ринг) и чёрную линию (край). Датчик соперника смотрит <strong>вперёд</strong>. Все датчики должны быть надёжно закреплены — при ударе они не должны сдвигаться.
+    </div>
+</div>
+
+<!-- ============== ЭТАП 1 ============== -->
+<h2>📌 ЭТАП 1 · РИНГ И ПРАВИЛА СУМО</h2>
+<div class="exp">
+    <h3>🔧 Круг · Линия · Старт · Победа</h3>
+
+    <div class="scheme-box">
+        <strong>🔧 ЧТО ДЕЛАЕМ:</strong> строим ринг<br>
+        <p style="margin-top: 15px;">Ринг — это круг диаметром 60–100 см. По краю — чёрная линия (изолента). Робот должен вытолкнуть соперника за линию. Если сам выехал — проиграл.</p>
+    </div>
+
+    <div class="code-block">
+ПРОЦЕДУРА "СТРОИМ РИНГ"
+
+1. Нарисуй круг на белом листе или полу:
+   • диаметр 60–100 см
+   • центр отметь крестиком
+
+2. Наклей чёрную изоленту по краю:
+   • ширина линии 2 см
+   • линия должна быть видна датчикам
+
+3. Поставь роботов на старт:
+   • оба на расстоянии 15 см от центра
+   • смотрят друг на друга
+   • спиной к краю
+
+4. Правила:
+   • старт по команде
+   • нельзя касаться робота во время боя
+   • победа — соперник за линией
+   • если оба выехали — ничья
+
+СОВЕТ:
+  • Ринг должен быть ровным
+  • Не используйте скользкий пол — робот буксует
+  • Чёрная линия должна контрастировать с полом
+    </div>
+
+    <div class="fact">
+        🥋 <strong>ПОЧЕМУ СУМО:</strong> Название пришло из японской борьбы сумо. Там тоже нужно вытолкнуть соперника из круга. Роботы-сумо — это те же правила, но для машин. Соревнования проводятся по всему миру: RoboGames, All Japan Robot Sumo Tournament, RoboCup.
+    </div>
+
+    <div class="fact">
+        📐 <strong>ПОЧЕМУ 60–100 СМ:</strong> Меньше — роботы не успевают разогнаться. Больше — бой затягивается. 60 см — для маленьких роботов (10–15 см), 100 см — для крупных (20 см). Для учебного робота оптимально 70–80 см.
+    </div>
+</div>
+
+<!-- ============== ЭТАП 2 ============== -->
+<h2>📌 ЭТАП 2 · ДАТЧИКИ КРАЯ — НЕ ВЫЛЕТЕТЬ</h2>
+<div class="exp">
+    <h3>🔧 Два TCRT5000 · Белое/чёрное · Порог</h3>
+
+    <div class="scheme-box">
+        <strong>🔧 ЧТО ДЕЛАЕМ:</strong> учимся видеть край ринга<br>
+        <p style="margin-top: 15px;">Два датчика линии смотрят вниз, по бокам от робота. Пока оба видят белое — робот на ринге. Если один увидел чёрное — робот у края, нужно остановиться или повернуть.</p>
+    </div>
+
+    <div class="code-block">
+// ЭТАП 2: Датчики края ринга
+// Два TCRT5000 смотрят вниз: белое = ринг, чёрное = край
+
+#define LEFT_EDGE  A0
+#define RIGHT_EDGE A1
+
+#define EDGE_THRESHOLD 500   // подбери под свои датчики!
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("=== ДАТЧИКИ КРАЯ ===");
+}
+
+void loop() {
+  int left  = analogRead(LEFT_EDGE);
+  int right = analogRead(RIGHT_EDGE);
+
+  bool leftEdge  = left  &gt; EDGE_THRESHOLD;   // чёрная линия
+  bool rightEdge = right &gt; EDGE_THRESHOLD;
+
+  Serial.print("L=");
+  Serial.print(left);
+  Serial.print("  R=");
+  Serial.print(right);
+  Serial.print("  → ");
+
+  if (leftEdge &amp;&amp; rightEdge)       Serial.println("ОБА КРАЯ!");
+  else if (leftEdge)                Serial.println("левый край");
+  else if (rightEdge)               Serial.println("правый край");
+  else                              Serial.println("на ринге");
+
+  delay(100);
+}
+    </div>
+
+    <div class="fact">
+        🔬 <strong>КАК КАЛИБРОВАТЬ:</strong> Поставь робота на белое поле — запиши значения (например, 200–300). Поставь на чёрную линию — запиши (например, 700–900). Порог — посередине (500). У каждого датчика он свой — калибруй отдельно.
+    </div>
+
+    <div class="fact">
+        🎯 <strong>ПОЧЕМУ ДВА ДАТЧИКА:</strong> Один датчик не скажет, с какой стороны край. Два — говорят: «левый край» или «правый край». Это позволяет роботу повернуть в правильную сторону, а не просто остановиться. Если увидел левый край — поворачивай вправо, и наоборот.
+    </div>
+</div>
+
+<!-- ============== ЭТАП 3 ============== -->
+<h2>📌 ЭТАП 3 · ДАТЧИК СОПЕРНИКА — НАЙТИ ЦЕЛЬ</h2>
+<div class="exp">
+    <h3>🔧 HC-SR04 · Расстояние · Направление</h3>
+
+    <div class="scheme-box">
+        <strong>🔧 ЧТО ДЕЛАЕМ:</strong> учимся находить соперника<br>
+        <p style="margin-top: 15px;">HC-SR04 смотрит вперёд. Если расстояние меньше 30 см — соперник рядом. Если больше — его нет в поле зрения. Робот должен сначала найти соперника, потом атаковать.</p>
+    </div>
+
+    <div class="code-block">
+// ЭТАП 3: Датчик соперника
+// HC-SR04 смотрит вперёд и ищет цель
+
+#define OPPONENT_TRIG 12
+#define OPPONENT_ECHO 13
+
+#define OPPONENT_NEAR 30   // см — соперник рядом
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(OPPONENT_TRIG, OUTPUT);
+  pinMode(OPPONENT_ECHO, INPUT);
+  Serial.println("=== ПОИСК СОПЕРНИКА ===");
+}
+
+void loop() {
+  int dist = measureOpponent();
+
+  Serial.print("Расстояние до соперника: ");
+  Serial.print(dist);
+  Serial.print(" см → ");
+
+  if (dist &lt; OPPONENT_NEAR) {
+    Serial.println("🎯 ЦЕЛЬ!");
+  } else {
+    Serial.println("ищем...");
+  }
+
+  delay(200);
+}
+
+int measureOpponent() {
+  digitalWrite(OPPONENT_TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(OPPONENT_TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(OPPONENT_TRIG, LOW);
+  long d = pulseIn(OPPONENT_ECHO, HIGH, 30000);
+  int dist = d * 0.034 / 2;
+  if (dist &gt; 400) dist = 400;
+  return dist;
+}
+    </div>
+
+    <div class="fact">
+        🎯 <strong>ПОЧЕМУ 30 СМ:</strong> Робот-сумо обычно 15–20 см в ширину. Если соперник ближе 30 см — он в зоне атаки. Если дальше — нужно искать. Порог подбирается под размер ринга: на маленьком ринге соперник всегда рядом, на большом — надо искать.
+    </div>
+
+    <div class="fact">
+        🦇 <strong>ОГРАНИЧЕНИЯ HC-SR04:</strong> Датчик видит только в узком секторе (~15°). Если соперник сбоку — датчик его не заметит. Поэтому в сумо часто используют <strong>два</strong> датчика: левый и правый, или один на сервоприводе. Но для начала хватит одного — робот будет крутиться, пока не найдёт.
+    </div>
+</div>
+
+<!-- ============== ЭТАП 4 ============== -->
+<h2>📌 ЭТАП 4 · ПЕРВАЯ СТРАТЕГИЯ — «НАЙДИ И ТОЛКНИ»</h2>
+<div class="exp">
+    <h3>🔧 Поиск · Атака · Защита от края</h3>
+
+    <div class="scheme-box">
+        <strong>🔧 ЧТО ДЕЛАЕМ:</strong> простейший сумо-робот<br>
+        <p style="margin-top: 15px;">Логика: если вижу соперника — еду к нему. Если не вижу — кручусь на месте, ищу. Если вижу край — отъезжаю от края. Это уже стратегия, хоть и простая.</p>
+    </div>
+
+    <div class="code-block">
+// ЭТАП 4: Простейший сумо-робот
+// Логика: найти → атаковать → не вылететь
+
+#define LEFT_EDGE  A0
+#define RIGHT_EDGE A1
+#define OPPONENT_TRIG 12
+#define OPPONENT_ECHO 13
+
+#define IN1 5
+#define IN2 6
+#define IN3 9
+#define IN4 10
+#define ENA 3
+#define ENB 11
+
+#define EDGE_THRESHOLD  500
+#define OPPONENT_NEAR   30
+#define EDGE_BACKUP_MS  400
+
+void setup() {
+  pinMode(OPPONENT_TRIG, OUTPUT);
+  pinMode(OPPONENT_ECHO, INPUT);
+  pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);
+  pinMode(ENA, OUTPUT); pinMode(ENB, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int leftEdge  = analogRead(LEFT_EDGE);
+  int rightEdge = analogRead(RIGHT_EDGE);
+  int opponent  = measureOpponent();
+
+  bool leftSeesEdge  = leftEdge  &gt; EDGE_THRESHOLD;
+  bool rightSeesEdge = rightEdge &gt; EDGE_THRESHOLD;
+
+  // 1. Защита от края — приоритет!
+  if (leftSeesEdge &amp;&amp; rightSeesEdge) {
+    backward(200);
+    delay(EDGE_BACKUP_MS);
+  }
+  else if (leftSeesEdge) {
+    backward(150);
+    turnRight(180);
+    delay(300);
+  }
+  else if (rightSeesEdge) {
+    backward(150);
+    turnLeft(180);
+    delay(300);
+  }
+
+  // 2. Атака, если видим соперника
+  else if (opponent &lt; OPPONENT_NEAR) {
+    forward(255);   // полный вперёд!
+  }
+
+  // 3. Поиск — крутимся
+  else {
+    turnRight(150);
+  }
+}
+
+int measureOpponent() {
+  digitalWrite(OPPONENT_TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(OPPONENT_TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(OPPONENT_TRIG, LOW);
+  long d = pulseIn(OPPONENT_ECHO, HIGH, 30000);
+  int dist = d * 0.034 / 2;
+  if (dist &gt; 400) dist = 400;
+  return dist;
+}
+
+void forward(int s) {
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
+  analogWrite(ENA, s); analogWrite(ENB, s);
+}
+void backward(int s) {
+  digitalWrite(IN1, LOW); digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, HIGH);
+  analogWrite(ENA, s); analogWrite(ENB, s);
+}
+void turnLeft(int s) {
+  digitalWrite(IN1, LOW); digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
+  analogWrite(ENA, s); analogWrite(ENB, s);
+}
+void turnRight(int s) {
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, HIGH);
+  analogWrite(ENA, s); analogWrite(ENB, s);
+}
+    </div>
+
+    <div class="fact">
+        🧠 <strong>ПРИОРИТЕТЫ:</strong> Защита от края — всегда первая. Если робот вылетит — он проиграл, даже если соперник рядом. Поэтому сначала проверяем датчики края, потом — соперника. Это как в жизни: сначала безопасность, потом атака.
+    </div>
+
+    <div class="fact">
+        ⚠️ <strong>ЧТО ЛОМАЕТСЯ:</strong> Если робот видит край и соперника одновременно — он может «застрять» между атакой и отступлением. Нужно чёткое правило: «защита важнее атаки». В коде это уже есть — проверка края идёт первой.
+    </div>
+</div>
+
+<!-- ============== ЭТАП 5 ============== -->
+<h2>📌 ЭТАП 5 · КОНЕЧНЫЙ АВТОМАТ — СОСТОЯНИЯ СУМО</h2>
+<div class="exp">
+    <h3>🔧 SEARCH · ATTACK · RETREAT · STUCK</h3>
+
+    <div class="scheme-box">
+        <strong>🔧 ЧТО ДЕЛАЕМ:</strong> заменяем «если-то» на автомат<br>
+        <p style="margin-top: 15px;">У сумо-робота есть несколько состояний: «ищу соперника», «атакую», «отступаю от края», «застрял». Автомат позволяет переключаться между ними по событиям и не «замирать» на <code>delay()</code>.</p>
+    </div>
+
+    <div class="code-block">
+// ЭТАП 5: Конечный автомат для сумо
+// Состояния: SEARCH, ATTACK, RETREAT, STUCK
+// Переходы по событиям, без delay()
+
+#define LEFT_EDGE  A0
+#define RIGHT_EDGE A1
+#define OPPONENT_TRIG 12
+#define OPPONENT_ECHO 13
+
+#define IN1 5
+#define IN2 6
+#define IN3 9
+#define IN4 10
+#define ENA 3
+#define ENB 11
+
+#define EDGE_THRESHOLD  500
+#define OPPONENT_NEAR   30
+
+enum State { SEARCH, ATTACK, RETREAT, STUCK };
+State state = SEARCH;
+unsigned long stateStart = 0;
+
+void setup() {
+  pinMode(OPPONENT_TRIG, OUTPUT);
+  pinMode(OPPONENT_ECHO, INPUT);
+  pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);
+  pinMode(ENA, OUTPUT); pinMode(ENB, OUTPUT);
+  Serial.begin(9600);
+  stateStart = millis();
+}
+
+void loop() {
+  switch (state) {
+    case SEARCH: {
+      turnRight(150);
+      int opponent = measureOpponent();
+      if (opponent &lt; OPPONENT_NEAR) {
+        enter(ATTACK);
+      }
+      break;
+    }
+
+    case ATTACK: {
+      forward(255);
+      int opponent = measureOpponent();
+      int leftEdge  = analogRead(LEFT_EDGE);
+      int rightEdge = analogRead(RIGHT_EDGE);
+
+      if (leftEdge &gt; EDGE_THRESHOLD || rightEdge &gt; EDGE_THRESHOLD) {
+        enter(RETREAT);
+      }
+      else if (opponent &gt;= 60) {
+        // Соперник потерян — снова ищем
+        enter(SEARCH);
+      }
+      break;
+    }
+
+    case RETREAT: {
+      backward(200);
+      if (millis() - stateStart &gt; 500) {
+        turnRight(180);
+        if (millis() - stateStart &gt; 900) {
+          enter(SEARCH);
+        }
+      }
+      break;
+    }
+
+    case STUCK: {
+      // Робот упёрся — отъезжаем
+      backward(255);
+      turnRight(255);
+      delay(400);
+      enter(SEARCH);
+      break;
+    }
+  }
+}
+
+void enter(State s) {
+  state = s;
+  stateStart = millis();
+  Serial.print("→ ");
+  Serial.println(s);
+}
+
+int measureOpponent() {
+  digitalWrite(OPPONENT_TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(OPPONENT_TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(OPPONENT_TRIG, LOW);
+  long d = pulseIn(OPPONENT_ECHO, HIGH, 30000);
+  int dist = d * 0.034 / 2;
+  if (dist &gt; 400) dist = 400;
+  return dist;
+}
+
+void forward(int s) {
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
+  analogWrite(ENA, s); analogWrite(ENB, s);
+}
+void backward(int s) {
+  digitalWrite(IN1, LOW); digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, HIGH);
+  analogWrite(ENA, s); analogWrite(ENB, s);
+}
+void turnLeft(int s) {
+  digitalWrite(IN1, LOW); digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
+  analogWrite(ENA, s); analogWrite(ENB, s);
+}
+void turnRight(int s) {
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, HIGH);
+  analogWrite(ENA, s); analogWrite(ENB, s);
+}
+    </div>
+
+    <div class="fact">
+        🧠 <strong>ЧТО ТАКОЕ СОСТОЯНИЯ:</strong> SEARCH — робот крутится и ищет. ATTACK — едет к сопернику. RETREAT — отъезжает от края. STUCK — отъезжает при ударе. Переходы: увидел соперника → ATTACK; увидел край → RETREAT; потерял соперника → SEARCH. Это основа любого поведения в реальном времени.
+    </div>
+
+    <div class="fact">
+        ⏱️ <strong>ЗАЧЕМ stateStart:</strong> В состоянии RETREAT робот отъезжает 500 мс, потом поворачивает ещё 400 мс. Мы сравниваем <code>millis() - stateStart</code> — это таймер без <code>delay()</code>. Робот не «замирает», а продолжает думать. Если во время отступления увидит соперника — можно переключиться на атаку.
+    </div>
+</div>
+
+<!-- ============== ЭТАП 6 ============== -->
+<h2>📌 ЭТАП 6 · СТРАТЕГИЯ — АТАКА И ЗАЩИТА</h2>
+<div class="exp">
+    <h3>🔧 Приоритеты · Фланги · Ложные манёвры</h3>
+
+    <div class="scheme-box">
+        <strong>🔧 ЧТО ДЕЛАЕМ:</strong> добавляем стратегию<br>
+        <p style="margin-top: 15px;">Просто «ехать вперёд» — мало. Нужно выбирать: атаковать в лоб, зайти сбоку, отступить и заманить. Настоящие сумо-роботы используют стратегии: «атака с фланга», «защита у края», «ложный отход».</p>
+    </div>
+
+    <div class="code-block">
+// ЭТАП 6: Стратегия атаки с фланга
+// Если соперник близко и по центру — атакуем
+// Если соперник сбоку — поворачиваем к нему
+// Если у края — защищаемся
+
+#define LEFT_EDGE  A0
+#define RIGHT_EDGE A1
+#define OPPONENT_TRIG 12
+#define OPPONENT_ECHO 13
+
+#define IN1 5
+#define IN2 6
+#define IN3 9
+#define IN4 10
+#define ENA 3
+#define ENB 11
+
+#define EDGE_THRESHOLD  500
+#define OPPONENT_NEAR   30
+#define OPPONENT_FAR    80
+
+void setup() {
+  pinMode(OPPONENT_TRIG, OUTPUT);
+  pinMode(OPPONENT_ECHO, INPUT);
+  pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);
+  pinMode(ENA, OUTPUT); pinMode(ENB, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int leftEdge  = analogRead(LEFT_EDGE);
+  int rightEdge = analogRead(RIGHT_EDGE);
+  int opponent  = measureOpponent();
+
+  bool atEdge = (leftEdge &gt; EDGE_THRESHOLD) || (rightEdge &gt; EDGE_THRESHOLD);
+
+  if (atEdge) {
+    // Защита: отъехать и повернуть к центру
+    Serial.println("🛡️ Защита!");
+    if (leftEdge &gt; EDGE_THRESHOLD) {
+      // Левый край — отъезжаем вправо
+      turnRight(200);
+      delay(300);
+    } else {
+      turnLeft(200);
+      delay(300);
+    }
+    backward(150);
+    delay(200);
+    return;
+  }
+
+  if (opponent &lt; OPPONENT_NEAR) {
+    // Соперник близко — атакуем
+    Serial.println("⚔️ Атака!");
+    forward(255);
+  }
+  else if (opponent &lt; OPPONENT_FAR) {
+    // Соперник на средней дистанции — едем к нему
+    Serial.println("🎯 Приближаемся");
+    forward(180);
+  }
+  else {
+    // Соперник далеко — ищем
+    Serial.println("🔍 Поиск");
+    turnRight(150);
+  }
+}
+
+int measureOpponent() {
+  digitalWrite(OPPONENT_TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(OPPONENT_TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(OPPONENT_TRIG, LOW);
+  long d = pulseIn(OPPONENT_ECHO, HIGH, 30000);
+  int dist = d * 0.034 / 2;
+  if (dist &gt; 400) dist = 400;
+  return dist;
+}
+
+void forward(int s) {
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
+  analogWrite(ENA, s); analogWrite(ENB, s);
+}
+void backward(int s) {
+  digitalWrite(IN1, LOW); digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, HIGH);
+  analogWrite(ENA, s); analogWrite(ENB, s);
+}
+void turnLeft(int s) {
+  digitalWrite(IN1, LOW); digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
+  analogWrite(ENA, s); analogWrite(ENB, s);
+}
+void turnRight(int s) {
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, HIGH);
+  analogWrite(ENA, s); analogWrite(ENB, s);
+}
+    </div>
+
+    <div class="fact">
+        🥋 <strong>СТРАТЕГИЯ «ФЛАНГ»:</strong> Если соперник прямо — атакуй в лоб. Если сбоку — повернись к нему. Если у края — отступи. Это как в боксе: не бьёшь вслепую, а выбираешь момент. Настоящие сумо-роботы используют комбинации: «заманить к краю», «ударить сбоку», «резко отступить».
+    </div>
+
+    <div class="fact">
+        🎯 <strong>ПОЧЕМУ ДВА ПОРОГА:</strong> <code>OPPONENT_NEAR = 30</code> — атака. <code>OPPONENT_FAR = 80</code> — приближение. Это гистерезис: робот не дёргается между «атакой» и «поиском» на границе. Если соперник на 35 см — робот ещё приближается, а не мечется.
+    </div>
+</div>
+
+<!-- ============== ЭТАП 7 ============== -->
+<h2>📌 ЭТАП 7 · СОРЕВНОВАНИЯ И ТУРНИРЫ</h2>
+<div class="exp">
+    <h3>🔧 Правила · Турнирная сетка · Тактика</h3>
+
+    <div class="scheme-box">
+        <strong>🔧 ЧТО ДЕЛАЕМ:</strong> устраиваем турнир<br>
+        <p style="margin-top: 15px;">Робот-сумо — это спорт. Проводятся турниры: два робота, круг, победитель выходит в следующий раунд. Есть категории: «до 500 г», «до 1 кг», «до 3 кг». Настоящие соревнования — это RoboGames, All Japan Robot Sumo.</p>
+    </div>
+
+    <div class="code-block">
+ПРАВИЛА ТУРНИРА
+
+1. Категории:
+   • Mini: до 500 г, до 10×10 см
+   • Light: до 1 кг, до 15×15 см
+   • Standard: до 3 кг, до 20×20 см
+
+2. Бой:
+   • два робота на ринге
+   • старт по команде судьи
+   • победа — соперник за линией
+   • если оба выехали — ничья
+   • если 30 секунд ничего не происходит — ничья
+
+3. Турнир:
+   • сетка на выбывание
+   • 3 раунда в каждом бою
+   • победитель — кто выиграл 2 раунда
+
+4. Тактика:
+   • «Лобовая атака» — быстро к центру
+   • «Фланг» — зайти сбоку
+   • «Защита» — ждать у края, контратака
+   • «Заманивание» — отступить, потом ударить
+
+ЧТО НУЖНО ДЛЯ ПОБЕДЫ:
+
+  ✓ Мощные моторы (быстро ездить)
+  ✓ Хорошее сцепление (не буксовать)
+  ✓ Низкий центр тяжести (устойчивость)
+  ✓ Тяжёлый корпус (толкать соперника)
+  ✓ Быстрые датчики (реагировать мгновенно)
+  ✓ Стратегия (не просто «ехать вперёд»)
+    </div>
+
+    <div class="fact">
+        🏆 <strong>ИСТОРИЯ СОРЕВНОВАНИЙ:</strong> Роботы-сумо появились в Японии в 1980-х. Сейчас это мировое движение: RoboGames в Сан-Франциско, All Japan Robot Sumo в Токио, RoboCup. Лучшие роботы весят 3 кг, ездят со скоростью 2 м/с и используют компьютерное зрение для поиска соперника.
+    </div>
+
+    <div class="fact">
+        🥋 <strong>ЧТО ДАЁТ УЧАСТИЕ:</strong> Сумо — это не только скорость. Это стратегия, тактика, психология. Робот должен быть быстрым, сильным, умным и устойчивым. Это лучшая школа инженерного мышления: нужно продумать всё — от механики до алгоритма.
+    </div>
+</div>
+
+<!-- ============== ТАБЛИЦА КОМПОНЕНТОВ ============== -->
+<h2>📋 ШПАРГАЛКА: ЧТО КУДА</h2>
+<div class="exp">
+    <table>
+        <tr><th>Компонент</th><th>Куда подключать</th><th>Важно!</th></tr>
+        <tr><td>⚙️ L298N IN1–IN4</td><td>D5, D6, D9, D10</td><td>Направление моторов</td></tr>
+        <tr><td>⚙️ L298N ENA/ENB</td><td>D3, D11 (PWM)</td><td>Скорость моторов</td></tr>
+        <tr><td>👁️ Левый датчик края</td><td>A0</td><td>Смотрит вниз, слева</td></tr>
+        <tr><td>👁️ Правый датчик края</td><td>A1</td><td>Смотрит вниз, справа</td></tr>
+        <tr><td>📏 HC-SR04</td><td>Trig D12, Echo D13</td><td>Смотрит вперёд</td></tr>
+        <tr><td>🔋 Питание моторов</td><td>7–12 В на L298N</td><td>Отдельная батарея!</td></tr>
+        <tr><td>🔌 Питание Arduino</td><td>USB или 5 В</td><td>Общий GND с L298N</td></tr>
+    </table>
+</div>
+
+<!-- ============== 5 ФАКТОВ ============== -->
+<h2>🧠 5 ФАКТОВ О РОБОТАХ-СУМО</h2>
+<div class="exp">
+    <div class="fact">1️⃣ <strong>Сумо — это спорт.</strong> Роботы-сумо появились в Японии в 1980-х. Сейчас это мировое движение: RoboGames, All Japan Robot Sumo, RoboCup. Соревнования проводятся в категориях от 500 г до 3 кг.</div>
+    <div class="fact">2️⃣ <strong>Главное — не сила, а стратегия.</strong> Робот, который просто едет вперёд, проигрывает роботу, который умеет зайти с фланга или заманить к краю. Стратегия важнее мощности моторов.</div>
+    <div class="fact">3️⃣ <strong>Датчики края — критичны.</strong> Без них робот вылетит с ринга при первом же толчке. Два датчика края — минимум. Лучше — четыре, по углам.</div>
+    <div class="fact">4️⃣ <strong>Низкий центр тяжести — устойчивость.</strong> Робот с низким центром тяжести не переворачивается при ударе. Поэтому батареи и моторы ставят как можно ниже.</div>
+    <div class="fact">5️⃣ <strong>Компьютерное зрение — следующий шаг.</strong> Лучшие роботы используют камеры для поиска соперника. Это позволяет атаковать точнее и быстрее, чем HC-SR04.</div>
+</div>
+
+<!-- ============== ЗАДАЧИ ============== -->
+<h2>📌 ЗАДАНИЯ ДЛЯ ЮНЫХ ИНЖЕНЕРОВ</h2>
+<div class="exp">
+    <div style="background: #ffebee; padding: 20px; border-radius: 12px; margin-bottom: 15px;">
+        <strong style="font-size: 1.2em;">🔹 Уровень 1 (для начинающих)</strong>
+        <ul style="margin-top: 12px;">
+            <li>Собери ринг и двух роботов: простой «ехать вперёд» vs «защита от края»</li>
+            <li>Поменяй порог края — как изменится поведение?</li>
+            <li>Добавь <code>Serial.println()</code>, чтобы робот рассказывал, что делает</li>
+        </ul>
+    </div>
+
+    <div style="background: #fff3e0; padding: 20px; border-radius: 12px; margin-bottom: 15px;">
+        <strong style="font-size: 1.2em;">🔸 Уровень 2 (для смелых)</strong>
+        <ul style="margin-top: 12px;">
+            <li>Реализуй конечный автомат с состояниями SEARCH, ATTACK, RETREAT</li>
+            <li>Добавь стратегию: «атака с фланга» и «защита у края»</li>
+            <li>Проведи турнир с друзьями: кто победит?</li>
+        </ul>
+    </div>
+
+    <div style="background: #c8e6c9; padding: 20px; border-radius: 12px;">
+        <strong style="font-size: 1.2em;">🔹 Уровень 3 (для будущих инженеров)</strong>
+        <ul style="margin-top: 12px;">
+            <li>Добавь второй HC-SR04 (левый и правый) — точнее поиск соперника</li>
+            <li>Сделай «ложный отход»: отступить, потом резко атаковать</li>
+            <li>Участвуй в соревнованиях или устрой турнир с друзьями</li>
+        </ul>
+    </div>
+</div>
+
+<!-- ============== ПРИМЕНЕНИЯ ============== -->
+<h2>🏭 ГДЕ ЭТО ВСТРЕЧАЕТСЯ В ЖИЗНИ</h2>
+<div class="exp">
+    <div class="grid">
+        <div class="card"><strong>🥋 Роботы-сумо</strong><br>Спортивные турниры по всему миру</div>
+        <div class="card"><strong>🤖 Боевые роботы</strong><br>BattleBots, Robot Wars — те же принципы</div>
+        <div class="card"><strong>🚗 Автопилоты</strong><br>Уклонение от препятствий и других машин</div>
+        <div class="card"><strong>🏭 Складские роботы</strong><br>Маневрирование среди других роботов</div>
+        <div class="card"><strong>🎮 Игровые роботы</strong><br>Робо-футбол, робо-хоккей</div>
+        <div class="card"><strong>🎓 Образование</strong><br>Сумо — классическая задача робототехники</div>
+    </div>
+</div>
+
+<!-- ============== ЗАКЛЮЧЕНИЕ ============== -->
+<div style="background: linear-gradient(145deg, #263238, #0f161a); color: white; padding: 40px; border-radius: 16px; margin-top: 50px;">
+    <h2 style="background: none; color: #ef5350; border: none; padding: 0; margin-top: 0; display: block;">📌 ВЫВОДЫ</h2>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+        <div>
+            <p style="font-size: 1.2em; margin-bottom: 20px;">Что вы освоили:</p>
+            <ul style="list-style-type: none; padding-left: 0;">
+                <li style="margin-bottom: 12px;">✓ Построение ринга и правила сумо</li>
+                <li style="margin-bottom: 12px;">✓ Датчики края и защита от вылета</li>
+                <li style="margin-bottom: 12px;">✓ Датчик соперника и поиск цели</li>
+                <li style="margin-bottom: 12px;">✓ Первая стратегия «найди и толкни»</li>
+                <li style="margin-bottom: 12px;">✓ Конечный автомат для сумо</li>
+                <li style="margin-bottom: 12px;">✓ Стратегия «атака с фланга»</li>
+                <li style="margin-bottom: 12px;">✓ Турниры и соревнования</li>
+            </ul>
+        </div>
+        <div>
+            <p style="font-size: 1.2em; margin-bottom: 20px;">Куда двигаться дальше:</p>
+            <ul style="list-style-type: none; padding-left: 0;">
+                <li style="margin-bottom: 12px;">➡ Компьютерное зрение (камера + OpenCV)</li>
+                <li style="margin-bottom: 12px;">➡ Гироскоп для точных поворотов</li>
+                <li style="margin-bottom: 12px;">➡ Энкодеры для точного позиционирования</li>
+                <li style="margin-bottom: 12px;">➡ Соревнования RoboGames и All Japan Robot Sumo</li>
+            </ul>
+        </div>
+    </div>
+    
+</div>
+
+</body>
+</html>
